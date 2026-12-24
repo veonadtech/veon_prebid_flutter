@@ -1,5 +1,9 @@
 # CHANGELOG
 
+# 0.7.3
+## Changed
+* Run Android stage manually on `test` and temporarily disable iOS stage.
+
 # 0.7.2
 ## Added
 * Added GitHub Actions CI/CD pipeline
