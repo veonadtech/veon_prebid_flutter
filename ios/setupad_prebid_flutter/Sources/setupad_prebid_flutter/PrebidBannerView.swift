@@ -16,6 +16,7 @@ class PrebidBannerView: NSObject {
     private var container: UIView
 
     private var gamBanner: AdManagerBannerView?
+    private var gamAdUnit: BannerAdUnit?
 
     /// Prebid banner view
     private var prebidBannerView: PrebidMobile.BannerView?
@@ -68,11 +69,13 @@ class PrebidBannerView: NSObject {
 
         super.init()
 
+
         channel.setMethodCallHandler { [weak self] (call, result) in
             guard let self = self else { return }
             self.handleMethodCall(call, result: result)
         }
     }
+
 
     // MARK: - Deinit
 
@@ -81,6 +84,8 @@ class PrebidBannerView: NSObject {
         prebidBannerView = nil
         gamBanner?.delegate = nil
         gamBanner = nil
+        gamAdUnit?.stopAutoRefresh()
+        gamAdUnit = nil
         prebidInterstitial?.delegate = nil
         prebidInterstitial = nil
         rewardedAdUnit?.delegate = nil
@@ -176,6 +181,8 @@ class PrebidBannerView: NSObject {
         prebidBannerView = nil
         gamBanner?.delegate = nil
         gamBanner = nil
+        gamAdUnit?.stopAutoRefresh()
+        gamAdUnit = nil
 
         result(nil)
     }
@@ -228,6 +235,7 @@ class PrebidBannerView: NSObject {
         guard gamBanner == nil else { return }
 
         let adUnit = BannerAdUnit(configId: configId, size: adSize)
+        gamAdUnit = adUnit
 
         // Configure banner parameters
         let parameters = BannerParameters()
@@ -238,6 +246,7 @@ class PrebidBannerView: NSObject {
         // Create a GAMBannerView
         gamBanner = AdManagerBannerView(adSize: adSizeFor(cgSize: adSize))
         gamBanner?.adUnitID = params.adUnitId
+        gamBanner?.rootViewController = getRootViewController()
         gamBanner?.delegate = self
 
         // Make a bid request to Prebid Server
@@ -386,6 +395,7 @@ extension PrebidBannerView: PrebidMobile.BannerViewDelegate {
 
     func bannerViewDidRecordImpression(_ bannerView: PrebidMobile.BannerView) {
         NSLog("LOG: Banner did record impression")
+        channel.invokeMethod("onAdDisplayed", arguments: bannerView.configID)
     }
 
     func bannerViewWillLeaveApplication(_ bannerView: PrebidMobile.BannerView) {
@@ -396,7 +406,7 @@ extension PrebidBannerView: PrebidMobile.BannerViewDelegate {
 
     func bannerViewWillPresentModal(_ bannerView: PrebidMobile.BannerView) {
         let configId = bannerView.configID
-        channel.invokeMethod("onAdDisplayed", arguments: configId)
+        channel.invokeMethod("onAdClicked", arguments: configId)
     }
 
 }
@@ -456,6 +466,8 @@ extension PrebidBannerView: GoogleMobileAds.BannerViewDelegate {
         print("GAM did fail to receive ad with error: \(error)")
         channel.invokeMethod("onAdFailed", arguments: error.localizedDescription)
         // Fallback to Prebid ad when GAM fails
+        gamAdUnit?.stopAutoRefresh()
+        gamAdUnit = nil
         gamBanner = nil
         loadPrebidBanner()
     }

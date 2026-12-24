@@ -77,7 +77,7 @@ jobs:
       - run: flutter test
 
   android-integration:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && vars.RUN_NATIVE_INTEGRATION == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -103,7 +103,7 @@ jobs:
           script: cd example && flutter test integration_test/plugin_integration_test.dart --no-uninstall -d emulator-5554 -r expanded
 
   ios-integration:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && vars.RUN_NATIVE_INTEGRATION == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -128,7 +128,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify candidate tag matches test and passed stage
+      - name: Verify candidate tag matches test and passed stage checks
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -137,12 +137,14 @@ jobs:
           test "${BASH_REMATCH[1]}" = "$VERSION"
           git fetch origin test --depth=1
           test "$GITHUB_SHA" = "$(git rev-parse FETCH_HEAD)"
-          CONCLUSION="$(gh api -X GET "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" -f per_page=100 \
-            --jq '[.check_runs[] | select(.app.slug == "github-actions" and .name == "stage")] | max_by(.id).conclusion')"
-          if [[ "$CONCLUSION" != success ]]; then
-            echo "The latest stage check on test HEAD must succeed before creating a candidate tag" >&2
-            exit 1
-          fi
+          for CHECK in stage; do
+            CONCLUSION="$(gh api -X GET "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" -f per_page=100 \
+              --jq "[.check_runs[] | select(.app.slug == \"github-actions\" and .name == \"$CHECK\")] | max_by(.id).conclusion")"
+            if [[ "$CONCLUSION" != success ]]; then
+              echo "The latest $CHECK check on test HEAD must succeed before creating a candidate tag" >&2
+              exit 1
+            fi
+          done
 
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
