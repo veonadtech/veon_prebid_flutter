@@ -5,8 +5,15 @@
 Run adapter unit/widget tests with `flutter test`. The native bridge integration
 test runs from `example` with
 `flutter test integration_test/plugin_integration_test.dart -d <device-id>`.
+CI pins Flutter 3.44.2 for unit, native integration, and E2E jobs while the
+adapter's Android Gradle dependencies remain on their current versions.
+Native integration jobs run for PRs by default. During the workflow rollout,
+Android `stage` runs on pushes to `test`; after the workflow is available on
+`main`, run it manually from Actions with branch `test`. iOS `stage-ios` remains
+disabled unless `RUN_IOS_STAGE=true` is set.
 Branch rules, CI checks, release candidates, and release tagging are
 documented in [docs/ci-cd.md](docs/ci-cd.md).
+
 ## Prerequisites
 * Flutter version at least `2.10.5`
 ### Android

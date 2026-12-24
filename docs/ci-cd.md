@@ -64,8 +64,11 @@ jobs run by default. Set the repository Actions variable
 `SKIP_NATIVE_INTEGRATION` to `true` only for a temporary, explicit pause;
 skipped jobs satisfy required checks, so remove the variable before release.
 The separate Android `stage` E2E runs after a push to `test` during the initial
-rollout. All CI and E2E jobs use Flutter 3.44.2 until the adapter's Android
-Gradle dependencies can be upgraded together.
+rollout. All CI and E2E jobs pin Flutter 3.44.2 through the `version` input of
+`flutter-actions/setup-flutter@v4`. Without that input, the action installs the
+latest stable Flutter, which is incompatible with the current Android Gradle
+wrapper and plugin versions. Keep the pin until those dependencies can be
+upgraded together and the native jobs pass on the newer Flutter version.
 Once this workflow exists on `main`, remove the temporary push trigger and run
 it manually with `test` selected. `stage-ios` is skipped on push; manual runs
 also skip it unless the repository Actions variable `RUN_IOS_STAGE` is `true`.
