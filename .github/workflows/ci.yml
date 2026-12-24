@@ -100,7 +100,13 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
-          script: cd example && flutter test integration_test/plugin_integration_test.dart --no-uninstall -d emulator-5554 -r expanded
+          script: |
+            cd example
+            flutter test integration_test/plugin_integration_test.dart --no-uninstall -d emulator-5554 -r expanded || {
+              cd android
+              ./gradlew :app:assembleDebug --stacktrace --no-daemon --console=plain
+              exit 1
+            }
 
   ios-integration:
     if: github.event_name == 'pull_request' && vars.SKIP_NATIVE_INTEGRATION != 'true'
