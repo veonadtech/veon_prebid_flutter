@@ -41,8 +41,8 @@ require the checks and review before merging.
    integration.
 2. Update `version` in `pubspec.yaml` to `X.Y.Z` through a PR into `dev`.
 3. Open a PR from `dev` into `test` with the same checks. After merging, the push
-   to `test` reruns unit/widget tests. Once they pass, manually run the
-   `PBS and local DSP E2E` workflow on the `test` branch to start Android `stage`:
+   to `test` reruns unit/widget tests and temporarily starts Android `stage`
+   while the manual workflow is being established on `main`:
    PBS-Java and a local DSP run full banner and click E2E on Android.
    Once the stage check succeeds, create a candidate tag on the HEAD of `test`:
    `vX.Y.Z-rc.N` (for example, `v0.1.1-rc.1`). CI reruns unit/widget tests and checks the tag
@@ -63,9 +63,10 @@ required in the GitHub rulesets for all three branches. They are temporarily
 disabled unless the repository Actions variable `RUN_NATIVE_INTEGRATION` is
 set to `true`; when unset, their jobs are skipped and satisfy required checks.
 Set the variable to `true` to restore both PR integration jobs. The separate
-Android `stage` E2E runs only when the workflow is manually dispatched on `test`;
-`stage-ios` is skipped unless the repository Actions variable `RUN_IOS_STAGE`
-is set to `true`.
+Android `stage` E2E runs after a push to `test` during the initial rollout.
+Once this workflow exists on `main`, remove the temporary push trigger and run
+it manually with `test` selected. `stage-ios` is skipped on push; manual runs
+also skip it unless the repository Actions variable `RUN_IOS_STAGE` is `true`.
 
 The stage environment uses an Ubuntu runner for Android. The job starts PBS-Java
 and the synthetic local DSP in containers, then checks the rendered banner,
@@ -182,10 +183,12 @@ runner if more than one is booted. The result bundle path is printed when the
 test finishes. The `stage-ios` CI job is temporarily skipped; this script can
 still be run locally.
 
-The `PBS and local DSP E2E` GitHub Actions workflow runs Android staging only
-after manual dispatch with the `test` branch selected. It has no push trigger.
+The `PBS and local DSP E2E` GitHub Actions workflow temporarily runs Android
+staging on push to `test` to establish the first successful stage check.
 The workflow file must also exist on the repository's default branch for GitHub
-to show the `Run workflow` button. The `stage-ios` job remains skipped unless
+to show the `Run workflow` button. After the first merge into `main`, remove
+the push trigger and select `test` when running the workflow manually.
+The `stage-ios` job remains skipped on push and on manual runs unless
 `RUN_IOS_STAGE` is `true`. When enabled again, it installs Docker CLI and Compose with Homebrew auto-update and
 cleanup disabled, restores cached Homebrew downloads, installs Lima and Colima
 from pinned release binaries, and limits the Colima VM to 6 GiB RAM and 3 CPUs.

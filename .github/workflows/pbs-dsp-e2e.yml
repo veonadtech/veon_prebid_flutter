@@ -1,6 +1,8 @@
 name: PBS and local DSP E2E
 
 on:
+  push:
+    branches: [test] # Temporary bootstrap until this workflow reaches main.
   workflow_dispatch:
 
 permissions:
@@ -89,7 +91,7 @@ jobs:
         run: docker compose -f e2e/pbs/compose.yaml -f e2e/pbs/compose-dsp.yaml --profile dsp down
 
   stage-ios:
-    if: ${{ github.ref == 'refs/heads/test' && vars.RUN_IOS_STAGE == 'true' }} # Disabled unless explicitly re-enabled.
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/test' && vars.RUN_IOS_STAGE == 'true' }} # Never run iOS on the bootstrap push.
     runs-on: macos-15-intel
     timeout-minutes: 90
     environment:
