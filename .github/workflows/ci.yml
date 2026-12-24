@@ -72,6 +72,7 @@ jobs:
       - uses: flutter-actions/setup-flutter@v4
         with:
           channel: stable
+          version: '3.44.2'
       - run: flutter pub get
       - run: flutter analyze lib test
       - run: flutter test
@@ -84,6 +85,7 @@ jobs:
       - uses: flutter-actions/setup-flutter@v4
         with:
           channel: stable
+          version: '3.44.2'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -100,7 +102,7 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
-          script: cd example && (flutter test integration_test/plugin_integration_test.dart --no-uninstall -d emulator-5554 -r expanded || (cd android && ./gradlew :app:assembleDebug -PskipDependencyChecks=true --stacktrace --no-daemon --console=plain; exit 1))
+          script: cd example && flutter test integration_test/plugin_integration_test.dart --no-uninstall -d emulator-5554 -r expanded
 
   ios-integration:
     if: github.event_name == 'pull_request' && vars.SKIP_NATIVE_INTEGRATION != 'true'
@@ -110,6 +112,7 @@ jobs:
       - uses: flutter-actions/setup-flutter@v4
         with:
           channel: stable
+          version: '3.44.2'
       - run: flutter pub get
         working-directory: example
       - name: Boot iOS simulator

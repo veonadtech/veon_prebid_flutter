@@ -63,8 +63,9 @@ required in the GitHub rulesets for all three branches. Both PR integration
 jobs run by default. Set the repository Actions variable
 `SKIP_NATIVE_INTEGRATION` to `true` only for a temporary, explicit pause;
 skipped jobs satisfy required checks, so remove the variable before release.
-The separate
-Android `stage` E2E runs after a push to `test` during the initial rollout.
+The separate Android `stage` E2E runs after a push to `test` during the initial
+rollout. All CI and E2E jobs use Flutter 3.44.2 until the adapter's Android
+Gradle dependencies can be upgraded together.
 Once this workflow exists on `main`, remove the temporary push trigger and run
 it manually with `test` selected. `stage-ios` is skipped on push; manual runs
 also skip it unless the repository Actions variable `RUN_IOS_STAGE` is `true`.
