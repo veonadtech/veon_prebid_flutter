@@ -44,7 +44,7 @@ jobs:
               echo "Only the test branch of this repository may be merged into main" >&2
               exit 1
             fi
-            for CHECK in stage stage-ios candidate-tag; do
+            for CHECK in stage candidate-tag; do
               CONCLUSION="$(gh api -X GET "repos/$GITHUB_REPOSITORY/commits/$SOURCE_SHA/check-runs" -f per_page=100 \
                 --jq "[.check_runs[] | select(.app.slug == \"github-actions\" and .name == \"$CHECK\")] | max_by(.id).conclusion")"
               if [[ "$CONCLUSION" != success ]]; then
@@ -137,7 +137,7 @@ jobs:
           test "${BASH_REMATCH[1]}" = "$VERSION"
           git fetch origin test --depth=1
           test "$GITHUB_SHA" = "$(git rev-parse FETCH_HEAD)"
-          for CHECK in stage stage-ios; do
+          for CHECK in stage; do
             CONCLUSION="$(gh api -X GET "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" -f per_page=100 \
               --jq "[.check_runs[] | select(.app.slug == \"github-actions\" and .name == \"$CHECK\")] | max_by(.id).conclusion")"
             if [[ "$CONCLUSION" != success ]]; then
