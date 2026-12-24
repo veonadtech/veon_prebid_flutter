@@ -133,7 +133,10 @@ jobs:
         run: |
           download_asset() {
             local repo="$1" tag="$2" asset="$3" destination="$4" asset_id
-            [[ -s "$destination" ]] && return 0
+            if [[ -s "$destination" ]] && validate_asset "$asset" "$destination"; then
+              return 0
+            fi
+            rm -f "$destination"
             asset_id="$(curl -fsSL --retry 3 --retry-all-errors --retry-delay 5 --retry-max-time 90 \
               -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
               "https://api.github.com/repos/$repo/releases/tags/$tag" |
@@ -156,6 +159,15 @@ jobs:
             mv "${destination}.download" "$destination"
           }
           validate_asset() {
+            local expected_sha
+            case "$1" in
+              lima-2.2.1-Darwin-x86_64.tar.gz)
+                expected_sha=6b776e4bc41f358e6ee01fefcc78e2eb26f11635a0fcff632234af77a566c6c4 ;;
+              colima-Darwin-x86_64)
+                expected_sha=3082737fe8a98afda11cba7d9a20b6e56fe80c6153464beda04bec630758770b ;;
+              *) return 1 ;;
+            esac
+            printf '%s  %s\n' "$expected_sha" "$2" | shasum -a 256 -c - >/dev/null || return 1
             case "$1" in
               *.tar.gz) tar -tzf "$2" >/dev/null 2>&1 ;;
               *) file -b "$2" | grep -q '^Mach-O' ;;
@@ -180,8 +192,6 @@ jobs:
           done
           docker info >/dev/null
           docker compose version
-      - name: Start PBS-Java before iOS build
-        run: docker compose -f e2e/pbs/compose.yaml -f e2e/pbs/compose-dsp.yaml -f e2e/pbs/compose-ios.yaml --profile dsp up -d pbs audit
       - name: Select Xcode 26
         run: |
           XCODE_APP="$(find /Applications -maxdepth 1 -type d -name 'Xcode_26*.app' -print | sort | tail -n 1)"

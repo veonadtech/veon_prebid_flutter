@@ -59,10 +59,11 @@ require the checks and review before merging.
 
 Android/iOS integration tests run only for PRs into `dev`, `test`, and `main`.
 They do not rerun on pushes to `test` or on tag pushes, so these checks must be
-required in the GitHub rulesets for all three branches. They are temporarily
-disabled unless the repository Actions variable `RUN_NATIVE_INTEGRATION` is
-set to `true`; when unset, their jobs are skipped and satisfy required checks.
-Set the variable to `true` to restore both PR integration jobs. The separate
+required in the GitHub rulesets for all three branches. Both PR integration
+jobs run by default. Set the repository Actions variable
+`SKIP_NATIVE_INTEGRATION` to `true` only for a temporary, explicit pause;
+skipped jobs satisfy required checks, so remove the variable before release.
+The separate
 Android `stage` E2E runs after a push to `test` during the initial rollout.
 Once this workflow exists on `main`, remove the temporary push trigger and run
 it manually with `test` selected. `stage-ios` is skipped on push; manual runs
@@ -174,7 +175,9 @@ iOS simulator, then run:
 bash e2e/pbs/run-ios-render.sh
 ```
 
-The runner builds the Flutter app before starting the PBS and DSP containers,
+The dedicated `RunnerPbsE2E` Xcode scheme runs this UI test; the regular
+`Runner` scheme does not require the local PBS and DSP environment. The runner
+builds the Flutter app before starting the PBS and DSP containers,
 so the build does not compete with the local DSP for VM memory. It waits for
 the DSP to listen before checking the live bid. The iOS runner needs Flutter,
 Xcode, Docker, `jq`, the local DSP binary in
@@ -191,7 +194,7 @@ the push trigger and select `test` when running the workflow manually.
 The `stage-ios` job remains skipped on push and on manual runs unless
 `RUN_IOS_STAGE` is `true`. When enabled again, it installs Docker CLI and Compose with Homebrew auto-update and
 cleanup disabled, restores cached Homebrew downloads, installs Lima and Colima
-from pinned release binaries, and limits the Colima VM to 6 GiB RAM and 3 CPUs.
+from pinned release binaries after checking SHA-256 digests, and limits the Colima VM to 6 GiB RAM and 3 CPUs.
 It selects Xcode 26 explicitly, installs Flutter and Go through Actions, and
 boots an available iPhone simulator. This hosted runner has 14 GiB RAM;
 the full iOS job still needs a successful CI run to establish whether the

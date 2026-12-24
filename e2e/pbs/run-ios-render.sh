@@ -91,7 +91,7 @@ if (( auction_verified == 0 )); then
 fi
 
 (cd "${repo_root}/example/ios" && \
-  xcodebuild -workspace Runner.xcworkspace -scheme Runner \
+  xcodebuild -workspace Runner.xcworkspace -scheme RunnerPbsE2E \
     -destination "platform=iOS Simulator,id=${simulator_id}" \
     -derivedDataPath "$derived_data" \
     -resultBundlePath "$result_bundle" \
