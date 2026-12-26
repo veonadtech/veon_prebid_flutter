@@ -122,7 +122,9 @@ jobs:
           xcrun simctl boot "$DEVICE"
           xcrun simctl bootstatus "$DEVICE" -b
           echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
-      - run: flutter test integration_test/plugin_integration_test.dart -d "$DEVICE"
+      - name: Run iOS integration test with launch diagnostics
+        timeout-minutes: 15
+        run: flutter test integration_test/plugin_integration_test.dart -d "$DEVICE" --verbose -r expanded
         working-directory: example
 
   candidate-tag:
