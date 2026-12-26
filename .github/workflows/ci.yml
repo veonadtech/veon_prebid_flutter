@@ -46,7 +46,7 @@ jobs:
             fi
             for CHECK in stage candidate-tag; do
               CONCLUSION="$(gh api -X GET "repos/$GITHUB_REPOSITORY/commits/$SOURCE_SHA/check-runs" -f per_page=100 \
-                --jq "[.check_runs[] | select(.app.slug == \"github-actions\" and .name == \"$CHECK\")] | max_by(.id).conclusion")"
+                --jq "[.check_runs[] | select(.app.slug == \"github-actions\" and .name == \"$CHECK\" and .conclusion != \"skipped\")] | max_by(.id).conclusion")"
               if [[ "$CONCLUSION" != success ]]; then
                 echo "The latest $CHECK check on test HEAD must succeed before merging into main" >&2
                 exit 1
