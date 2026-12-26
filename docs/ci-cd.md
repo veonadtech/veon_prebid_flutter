@@ -69,6 +69,14 @@ rollout. All CI and E2E jobs pin Flutter 3.44.2 through the `version` input of
 latest stable Flutter, which is incompatible with the current Android Gradle
 wrapper and plugin versions. Keep the pin until those dependencies can be
 upgraded together and the native jobs pass on the newer Flutter version.
+The iOS integration job applies the upstream
+[simulator log stream fix](https://github.com/flutter/flutter/pull/193142) to
+Flutter 3.44.2 before running tests. The patch in
+`.github/patches/flutter-ios-simulator-log-reader.patch` makes Flutter wait for
+the simulator log stream before launching the app, so it does not miss the Dart
+VM Service URL. CI verifies that the patch applies and rebuilds the Flutter
+tool snapshot. Remove this patch once the pinned Flutter release contains the
+upstream fix. The iOS test step retains a 15-minute timeout and verbose logs.
 Once this workflow exists on `main`, remove the temporary push trigger and run
 it manually with `test` selected. `stage-ios` is skipped on push; manual runs
 also skip it unless the repository Actions variable `RUN_IOS_STAGE` is `true`.

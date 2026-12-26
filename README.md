@@ -7,6 +7,8 @@ test runs from `example` with
 `flutter test integration_test/plugin_integration_test.dart -d <device-id>`.
 CI pins Flutter 3.44.2 for unit, native integration, and E2E jobs while the
 adapter's Android Gradle dependencies remain on their current versions.
+The iOS CI job applies the upstream Flutter simulator log fix to that pinned
+SDK so integration tests can reliably find the Dart VM Service.
 Native integration jobs run for PRs by default. During the workflow rollout,
 Android `stage` runs on pushes to `test`; after the workflow is available on
 `main`, run it manually from Actions with branch `test`. iOS `stage-ios` remains

@@ -5,6 +5,7 @@
 * Temporarily run Android stage on pushes to `test` while the manual workflow is being added to `main`; use the manual trigger after that rollout.
 * Keep iOS stage disabled by default behind `RUN_IOS_STAGE=true`.
 * Pin Flutter 3.44.2 in CI and E2E workflows until the Android Gradle dependencies can be upgraded.
+* Backport Flutter's iOS simulator log stream fix in CI to prevent integration tests hanging while waiting for the Dart VM Service.
 * Run native Android and iOS PR integration checks by default, with an explicit `SKIP_NATIVE_INTEGRATION=true` override.
 * Run the PBS iOS UI test from its dedicated Xcode scheme and verify Lima/Colima downloads with SHA-256.
 
