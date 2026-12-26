@@ -113,6 +113,14 @@ jobs:
         with:
           channel: stable
           version: '3.44.2'
+      # Backport flutter/flutter#193142 until the pinned SDK includes the fix.
+      - name: Fix iOS simulator VM Service log stream race
+        run: |
+          FLUTTER_SDK_ROOT="$(cd "$(dirname "$(command -v flutter)")/.." && pwd)"
+          git -C "$FLUTTER_SDK_ROOT" apply --check "$GITHUB_WORKSPACE/.github/patches/flutter-ios-simulator-log-reader.patch"
+          git -C "$FLUTTER_SDK_ROOT" apply "$GITHUB_WORKSPACE/.github/patches/flutter-ios-simulator-log-reader.patch"
+          rm -f "$FLUTTER_SDK_ROOT/bin/cache/flutter_tools.snapshot" "$FLUTTER_SDK_ROOT/bin/cache/flutter_tools.stamp"
+          flutter --version
       - run: flutter pub get
         working-directory: example
       - name: Boot iOS simulator
