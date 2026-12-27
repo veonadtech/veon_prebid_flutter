@@ -41,9 +41,9 @@ require the checks and review before merging.
    integration.
 2. Update `version` in `pubspec.yaml` to `X.Y.Z` through a PR into `dev`.
 3. Open a PR from `dev` into `test` with the same checks. After merging, the push
-   to `test` reruns unit/widget tests and temporarily starts Android `stage`
-   while the manual workflow is being established on `main`:
-   PBS-Java and a local DSP run full banner and click E2E on Android.
+   to `test` reruns unit/widget tests. Once they pass, run the `PBS and local DSP E2E`
+   workflow manually from Actions with branch `test`: PBS-Java and a local DSP
+   run full banner and click E2E on Android.
    Once the stage check succeeds, create a candidate tag on the HEAD of `test`:
    `vX.Y.Z-rc.N` (for example, `v0.1.1-rc.1`). CI reruns unit/widget tests and checks the tag
    against the version, the HEAD of `test`, and its successful stage checks.
@@ -63,8 +63,8 @@ required in the GitHub rulesets for all three branches. Both PR integration
 jobs run by default. Set the repository Actions variable
 `SKIP_NATIVE_INTEGRATION` to `true` only for a temporary, explicit pause;
 skipped jobs satisfy required checks, so remove the variable before release.
-The separate Android `stage` E2E runs after a push to `test` during the initial
-rollout. All CI and E2E jobs pin Flutter 3.44.2 through the `version` input of
+The separate Android `stage` E2E runs only when manually started on `test`.
+All CI and E2E jobs pin Flutter 3.44.2 through the `version` input of
 `flutter-actions/setup-flutter@v4`. Without that input, the action installs the
 latest stable Flutter, which is incompatible with the current Android Gradle
 wrapper and plugin versions. Keep the pin until those dependencies can be
@@ -77,9 +77,9 @@ the simulator log stream before launching the app, so it does not miss the Dart
 VM Service URL. CI verifies that the patch applies and rebuilds the Flutter
 tool snapshot. Remove this patch once the pinned Flutter release contains the
 upstream fix. The iOS test step retains a 15-minute timeout and verbose logs.
-Once this workflow exists on `main`, remove the temporary push trigger and run
-it manually with `test` selected. `stage-ios` is skipped on push; manual runs
-also skip it unless the repository Actions variable `RUN_IOS_STAGE` is `true`.
+In Actions, open `PBS and local DSP E2E`, click `Run workflow`, and select `test`.
+`stage-ios` is skipped unless the repository Actions variable `RUN_IOS_STAGE`
+is `true`.
 
 The stage environment uses an Ubuntu runner for Android. The job starts PBS-Java
 and the synthetic local DSP in containers, then checks the rendered banner,
@@ -198,12 +198,10 @@ runner if more than one is booted. The result bundle path is printed when the
 test finishes. The `stage-ios` CI job is temporarily skipped; this script can
 still be run locally.
 
-The `PBS and local DSP E2E` GitHub Actions workflow temporarily runs Android
-staging on push to `test` to establish the first successful stage check.
-The workflow file must also exist on the repository's default branch for GitHub
-to show the `Run workflow` button. After the first merge into `main`, remove
-the push trigger and select `test` when running the workflow manually.
-The `stage-ios` job remains skipped on push and on manual runs unless
+The `PBS and local DSP E2E` GitHub Actions workflow runs only from the
+`Run workflow` button with `test` selected. The workflow file exists on the
+repository's default branch, so GitHub shows this button.
+The `stage-ios` job remains skipped unless
 `RUN_IOS_STAGE` is `true`. When enabled again, it installs Docker CLI and Compose with Homebrew auto-update and
 cleanup disabled, restores cached Homebrew downloads, installs Lima and Colima
 from pinned release binaries after checking SHA-256 digests, and limits the Colima VM to 6 GiB RAM and 3 CPUs.
