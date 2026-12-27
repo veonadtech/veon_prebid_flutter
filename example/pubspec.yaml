@@ -1,6 +1,7 @@
 name: setupad_prebid_flutter_example
 description: Demonstrates how to use the setupad_prebid_flutter plugin.
 publish_to: 'none'
+version: 1.0.0+1
 
 environment:
   sdk: '>=2.16.2 <4.0.0'
@@ -13,7 +14,7 @@ dependencies:
 #  setupad_prebid_flutter:
 #    git:
 #      url: git@github.com:veonadtech/veon_prebid_flutter.git
-#      ref: release/0.2.0
+#      ref: release/0.7.1
 
   setupad_prebid_flutter:
     path: ../

@@ -1,0 +1,30 @@
+status-response: ok
+vertx:
+  init-timeout-ms: 60000
+cache:
+  scheme: http
+  host: 127.0.0.1:8000
+  path: /cache
+  query: uuid=
+  internal:
+    scheme: http
+    host: audit:8000
+    path: /cache
+adapters:
+  generic:
+    enabled: true
+    endpoint: http://dsp:9800/prebid/bid
+currency-converter:
+  external-rates:
+    enabled: false
+settings:
+  enforce-valid-account: false
+  filesystem:
+    settings-filename: /app/prebid-server/e2e/app-settings.yaml
+    stored-requests-dir: /app/prebid-server/e2e/requests
+    stored-imps-dir: /app/prebid-server/e2e/imps
+    stored-responses-dir: /app/prebid-server/e2e/empty
+    profiles-dir: /app/prebid-server/e2e/empty
+    categories-dir: /app/prebid-server/e2e/empty
+gdpr:
+  default-value: 0
